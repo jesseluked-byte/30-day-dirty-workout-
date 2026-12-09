@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172d3c">
+<meta name="description" content="Your personal 30-day strength and muscle-building training tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>30 Day Training</title>
+<style>
+:root{--navy:#172d3c;--green:#247a55;--pale:#e9f2ed;--bg:#f4f6f7;--card:#fff;--ink:#18232b;--muted:#65727b;--line:#dce3e6;--red:#a33b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:24px 18px 20px;padding-top:max(24px,env(safe-area-inset-top));}
+header .eyebrow{font-size:12px;letter-spacing:.12em;color:#b9d9c8;font-weight:700}
+h1{font-size:28px;line-height:1.1;margin:8px 0}header p{margin:6px 0 16px;color:#d5e0e5}
+.progress{height:10px;border-radius:20px;background:#405664;overflow:hidden}.progress span{display:block;height:100%;width:0;background:#8bc6a8;transition:width .2s}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #172d3c0a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:13px}
+h2{font-size:20px;margin:4px 0 8px}h3{font-size:16px;margin:0 0 8px}
+select,input,textarea,button{font:inherit}select,input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:11px;padding:12px 14px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e9eef0;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.day{padding:8px 2px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:13px}
+.day.active{outline:2px solid var(--green);background:var(--pale)}.day.done{background:#e5f3e9;color:#17613f;border-color:#b8ddc5}
+.exercise{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.exercise strong{display:block}.pill{font-size:12px;background:#eef2f4;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.exercise p{margin:7px 0 0;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.notice{background:#fff8e8;border:1px solid #ead8a7;border-radius:12px;padding:12px;font-size:14px}
+.good{color:#17613f;font-weight:700}.tag{font-size:12px;color:#17613f;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){main{padding:22px}.day-grid{grid-template-columns:repeat(10,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">YOUR PERSONAL TRAINING PROGRAMME</div>
+  <h1>30 DAY CHALLENGE</h1>
+  <p>Strength · Muscle · Discipline</p>
+  <div class="row"><span class="muted" style="color:#d5e0e5">Programme completion</span><strong id="percent">0%</strong></div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="muted" id="completedCount" style="color:#d5e0e5;margin-top:6px">0 of 30 days completed</div>
+</header>
+<main>
+  <section class="card">
+    <div class="row"><h2 id="dayTitle">Day 1</h2><span class="pill" id="phaseTag">Foundation</span></div>
+    <label for="daySelect">Choose a day</label>
+    <select id="daySelect"></select>
+    <h3 id="workoutTitle" style="margin-top:16px"></h3>
+    <p class="muted" id="phaseDescription"></p>
+    <div id="exerciseList"></div>
+    <div id="restMessage"></div>
+    <div class="notice" style="margin-top:14px"><strong>Progression rule:</strong> Add repetitions first. Only add a set or a small amount of weight when all reps are comfortable, technique is solid and symptoms are not worsening. Keep 2–4 reps in reserve.</div>
+  </section>
+
+  <section class="card">
+    <h3>Today's training log</h3>
+    <div class="row" style="gap:10px">
+      <div style="flex:1"><label for="bench">Bench press (kg)</label><input id="bench" type="number" min="0" step="0.5" placeholder="e.g. 20"></div>
+      <div style="flex:1"><label for="ez">EZ bar (kg)</label><input id="ez" type="number" min="0" step="0.5" placeholder="e.g. 12.5"></div>
+    </div>
+    <label for="results">Sets / reps achieved</label><input id="results" placeholder="e.g. Bench 3 x 10; curls 3 x 12">
+    <label for="notes">How did your body feel?</label><textarea id="notes" rows="3" placeholder="Back, shoulders, energy, soreness, adjustments..."></textarea>
+    <div class="actions"><button class="secondary" id="saveLog">Save log</button><button id="completeDay">Complete day</button></div>
+    <p class="muted" id="saveStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <div class="row"><h3>30-day calendar</h3><span class="tag" id="calendarCount">0/30 done</span></div>
+    <div class="day-grid" id="calendar"></div>
+  </section>
+
+  <section class="card">
+    <h3>Programme notes & safety</h3>
+    <ul class="muted" style="padding-left:19px">
+      <li>No sit-ups, crunches, pull-ups, jumping or explosive push-ups in this first block.</li>
+      <li>Use supported, shallow split squats and comfortable ranges of motion.</li>
+      <li>Stop or regress an exercise if back or shoulder symptoms worsen. Do not train through radiating pain, tingling or new weakness.</li>
+      <li>Because of recurring back pain and previous surgery, get a physiotherapist's guidance before progressing loaded exercises.</li>
+      <li>New bladder/bowel control problems, saddle numbness or rapidly worsening leg weakness require emergency medical assessment.</li>
+    </ul>
+    <button class="secondary" id="exportData" style="width:100%">Export my training log</button>
+    <p class="muted">Your entries are saved on this device in this browser. Export a backup periodically. Clearing browser data can erase them.</p>
+  </section>
+  <footer>30 Day Training · Personal home workout tracker</footer>
+</main>
+<script>
+const schedule=["A","Micro","B","Recovery","C","Micro","Rest","A","Micro","B","Recovery","C","Micro","Rest","A","Micro","B","Recovery","C","Micro","Rest","A","Micro","B","Recovery","C","Micro","Rest","Light","Assessment"];
+const titles={A:"Chest, arms & upper body",B:"Legs, glutes & stability",C:"Mixed muscle building",Micro:"Micro-training",Recovery:"Recovery & mobility",Rest:"Rest day",Light:"Light full-body session",Assessment:"Progress assessment"};
+const phaseNames=["Foundation","Build volume","Progressive overload","Consolidation","Assessment"];
+const phaseDescriptions=[
+"Learn the movements and establish comfortable starting loads. Keep the effort easy and technique tidy.",
+"Add 1–2 repetitions per set where comfortable. Keep the same weights.",
+"Consider adding one set to selected exercises only if recovery is good. Do not increase everything at once.",
+"Consolidate your gains. A small weight increase is optional only when all previous work is comfortable.",
+"Review your results. Do not test maximum repetitions or lift to failure."
+];
+const workouts={
+A:[["Bench press","3 sets × 8–12 reps","Start around a comfortable 20 kg example. Keep feet supported, avoid excessive back arch and use a pain-free grip."],["Standard push-ups","3 × 10–15","You can do 25+, but use smaller clean sets. Keep 2–4 reps in reserve."],["EZ bar curls","3 × 10–12","No swinging or leaning backwards."],["Wall slides","2 × 10","Gentle shoulder movement in a comfortable range."],["Glute bridges","2 × 12","Avoid over-arching your lower back. Skip if uncomfortable."]],
+B:[["Supported split squats","2 × 8 each leg","Hold a stable support. Use a shallow comfortable range."],["Glute bridges","3 × 12","Controlled repetitions; stop if symptoms increase."],["Standing calf raises","3 × 15","Use a wall for balance."],["Modified bird dogs","2 × 6 each side","Small movements with a steady spine; stop if uncomfortable."],["Sit-to-stand squats","2 × 10","Use a chair and a comfortable depth."]],
+C:[["Bench press","2 × 10","Comfortable load, controlled repetitions."],["Incline push-ups","2 × 10–12","Hands on a stable bench; stop if shoulder discomfort develops."],["EZ bar curls","2 × 10–12","No body swinging."],["Supported split squats","2 × 8 each leg","Use support and a comfortable range."],["Glute bridges","2 × 12","Controlled movement."],["Wall slides","2 × 10","Gentle shoulder mobility."]],
+Micro:[["Easy push-ups","2 × 5–8","Well short of fatigue. Use an elevated surface if needed."],["Glute bridges","2 × 10","Only if comfortable."]],
+Recovery:[["Easy walking","10–15 minutes","Comfortable pace."],["Wall slides","2 × 10","Gentle range."],["Gentle movement","5 minutes","No forced stretching or painful positions."]],
+Light:[["Bench press","2 × 8","Light, comfortable load."],["Push-ups","2 × 8","Stop well before fatigue."],["EZ bar curls","2 × 10","Controlled."],["Glute bridges","2 × 10","Comfortable range."]],
+Assessment:[["Review your training log","5 minutes","Compare weights, repetitions and completed days."],["Comfortable push-ups","One easy set","Do not test maximum repetitions."],["Review back and shoulders","2 minutes","Record how your body responded."]]
+};
+const KEY="training30-v1";
+let data={completed:[],logs:{}};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+let current=1;
+const $=id=>document.getElementById(id);
+function phaseFor(d){return d<=7?0:d<=14?1:d<=21?2:d<=28?3:4}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderProgress();renderCalendar()}
+function renderProgress(){const n=data.completed.length;$("percent").textContent=Math.round(n/30*100)+"%";$("progressBar").style.width=(n/30*100)+"%";$("completedCount").textContent=`${n} of 30 days completed`;$("calendarCount").textContent=`${n}/30 done`}
+function renderCalendar(){const c=$("calendar");c.innerHTML="";schedule.forEach((s,i)=>{const d=i+1,b=document.createElement("button");b.className="day"+(d===current?" active":"")+(data.completed.includes(d)?" done":"");b.textContent=(data.completed.includes(d)?"✓ ":"")+d;b.title=`Day ${d}: ${titles[s]}`;b.onclick=()=>selectDay(d);c.appendChild(b)})}
+function renderExercises(type,phase){const list=$("exerciseList");list.innerHTML="";(workouts[type]||[]).forEach((ex,i)=>{const div=document.createElement("div");div.className="exercise";let detail=ex[1];if(["A","B","C"].includes(type)&&phase===1)detail+=" · aim for +1–2 reps if comfortable";if(["A","B","C"].includes(type)&&phase===2)detail+=" · optional extra set on selected exercises";if(["A","B","C"].includes(type)&&phase===3)detail+=" · consolidate; small weight increase only if ready";div.innerHTML=`<div class="row"><strong>${i+1}. ${ex[0]}</strong><span class="pill">${detail}</span></div><p>${ex[2]}</p>`;list.appendChild(div)})}
+function loadLog(){const l=data.logs[current]||{};$("bench").value=l.bench??"";$("ez").value=l.ez??"";$("results").value=l.results??"";$("notes").value=l.notes??"";$("saveStatus").textContent=""}
+function readLog(){return {bench:$("bench").value,ez:$("ez").value,results:$("results").value,notes:$("notes").value}}
+function selectDay(d){current=d;$("daySelect").value=String(d);const type=schedule[d-1],phase=phaseFor(d);$("dayTitle").textContent=`Day ${d}`;$("phaseTag").textContent=phaseNames[phase];$("workoutTitle").textContent=titles[type];$("phaseDescription").textContent=phaseDescriptions[phase];$("restMessage").innerHTML=type==="Rest"?'<div class="notice"><strong>Rest day.</strong> Recovery is part of the programme. No strength training today; allow your muscles to recover.</div>':type==="Assessment"?'<p class="muted">Review your log and how your body responded. No max-effort testing.</p>':"";renderExercises(type,phase);$("completeDay").textContent=data.completed.includes(d)?"Day completed ✓":"Complete day";$("completeDay").disabled=data.completed.includes(d);loadLog();renderCalendar()}
+function saveCurrent(){data.logs[current]=readLog();save();$("saveStatus").textContent="Saved on this device."}
+function completeCurrent(){saveCurrent();if(!data.completed.includes(current))data.completed.push(current);save();selectDay(current);$("saveStatus").textContent="Day marked complete. Nice work!"}
+schedule.forEach((s,i)=>{const o=document.createElement("option");o.value=i+1;o.textContent=`Day ${i+1} – ${titles[s]}`;$("daySelect").appendChild(o)});
+$("daySelect").onchange=e=>selectDay(Number(e.target.value));$("saveLog").onclick=saveCurrent;$("completeDay").onclick=completeCurrent;
+$("exportData").onclick=()=>{const blob=new Blob([JSON.stringify({programme:"30 Day Training",exported:new Date().toISOString(),...data},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="30-day-training-backup.json";a.click();URL.revokeObjectURL(a.href)};
+renderProgress();selectDay(1);
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "30 Day Training Tracker",
+  "short_name": "30 Day Training",
+  "description": "Personal 30-day strength and muscle-building tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f7",
+  "theme_color": "#172d3c",
+  "icons": []
+}
